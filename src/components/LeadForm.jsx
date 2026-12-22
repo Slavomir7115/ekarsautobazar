@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { siteConfig } from "@/data/site";
 
@@ -29,6 +29,10 @@ export default function LeadForm({
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
   const [errorMsg, setErrorMsg] = useState("");
 
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, vehicle: vehicleTitle }));
+  }, [vehicleTitle]);
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
     setForm((prev) => ({
@@ -42,10 +46,12 @@ export default function LeadForm({
     setErrorMsg("");
 
     if (!form.name.trim() || (!form.phone.trim() && !form.email.trim())) {
+      setStatus("error");
       setErrorMsg("Vyplň meno a aspoň telefón alebo e-mail.");
       return;
     }
     if (!form.consent) {
+      setStatus("error");
       setErrorMsg("Potvrď súhlas so spracovaním kontaktných údajov.");
       return;
     }
@@ -75,7 +81,12 @@ export default function LeadForm({
       }
 
       setStatus("success");
-      setForm((prev) => ({ ...prev, note: "", consent: false }));
+      setForm((prev) => ({
+        ...prev,
+        vehicle: vehicleTitle,
+        note: "",
+        consent: false,
+      }));
     } catch {
       setStatus("error");
       setErrorMsg("Chyba siete. Skús to znova alebo zavolaj.");
@@ -112,7 +123,10 @@ export default function LeadForm({
         </p>
         <button
           type="button"
-          onClick={() => setStatus("idle")}
+          onClick={() => {
+            setErrorMsg("");
+            setStatus("idle");
+          }}
           className="w-fit text-sm font-semibold text-accent hover:text-accent-hover"
         >
           Poslať ďalší dopyt
@@ -124,6 +138,7 @@ export default function LeadForm({
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className={`border rounded-xl p-6 flex flex-col gap-4 ${surface}`}
     >
       <div className="flex flex-col gap-1">
@@ -162,7 +177,7 @@ export default function LeadForm({
         </label>
 
         <label className="flex flex-col gap-1 text-xs font-semibold">
-          <span className={mutedText}>Telefón *</span>
+          <span className={mutedText}>Telefón (alebo e-mail) *</span>
           <input
             type="tel"
             name="phone"
@@ -176,7 +191,7 @@ export default function LeadForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="flex flex-col gap-1 text-xs font-semibold">
-          <span className={mutedText}>E-mail</span>
+          <span className={mutedText}>E-mail (alebo telefón)</span>
           <input
             type="email"
             name="email"
