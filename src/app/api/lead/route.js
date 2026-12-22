@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 
-const RECIPIENT = process.env.LEAD_TO_EMAIL || "info@ekarsautobazar.sk";
-
 function clean(val, max = 500) {
+  return String(val || "")
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+function cleanMultiline(val, max = 2000) {
   return String(val || "")
     .trim()
     .slice(0, max);
@@ -13,16 +18,16 @@ export async function POST(request) {
     const body = await request.json();
 
     // Honeypot
-    if (clean(body.website, 100)) {
+    if (clean(body?.website, 100)) {
       return NextResponse.json({ ok: true });
     }
 
-    const mode = clean(body.mode, 40) || "obhliadka";
-    const name = clean(body.name, 120);
-    const phone = clean(body.phone, 40);
-    const email = clean(body.email, 160);
-    const vehicle = clean(body.vehicle, 180);
-    const note = clean(body.note, 2000);
+    const mode = clean(body?.mode, 40) || "obhliadka";
+    const name = clean(body?.name, 120);
+    const phone = clean(body?.phone, 40);
+    const email = clean(body?.email, 160);
+    const vehicle = clean(body?.vehicle, 180);
+    const note = cleanMultiline(body?.note, 2000);
 
     if (!name || (!phone && !email)) {
       return NextResponse.json(
@@ -30,6 +35,9 @@ export async function POST(request) {
         { status: 400 },
       );
     }
+
+    const recipient = process.env.LEAD_TO_EMAIL || "info@ekarsautobazar.sk";
+    const from = process.env.LEAD_FROM_EMAIL || "onboarding@resend.dev";
 
     const subject = `[EKARS ${mode}] ${name}${vehicle ? ` — ${vehicle}` : ""}`;
     const text = [
@@ -41,10 +49,7 @@ export async function POST(request) {
       `Poznámka:\n${note || "-"}`,
     ].join("\n");
 
-    // Odoslanie cez Resend (ak je nastavený RESEND_API_KEY)
     if (process.env.RESEND_API_KEY) {
-      const from = process.env.LEAD_FROM_EMAIL || "dopyty@ekarsautobazar.sk";
-
       const resendRes = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -53,8 +58,8 @@ export async function POST(request) {
         },
         body: JSON.stringify({
           from,
-          to: [RECIPIENT],
-          reply_to: email || undefined,
+          to: [recipient],
+          ...(email ? { replyTo: email } : {}),
           subject,
           text,
         }),
@@ -69,25 +74,28 @@ export async function POST(request) {
         );
       }
     } else {
-      console.log("LEAD (dev fallback):", { RECIPIENT, subject, text });
+      console.log("LEAD (dev fallback):", { recipient, subject, text });
     }
 
-    // Voliteľný webhook (napr. Make / n8n / Google Sheets / CRM)
     if (process.env.LEAD_WEBHOOK_URL) {
-      fetch(process.env.LEAD_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode,
-          name,
-          phone,
-          email,
-          vehicle,
-          note,
-          source: "ekarsautobazar.sk",
-          createdAt: new Date().toISOString(),
-        }),
-      }).catch((err) => console.error("Webhook error:", err));
+      try {
+        await fetch(process.env.LEAD_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode,
+            name,
+            phone,
+            email,
+            vehicle,
+            note,
+            source: "ekarsautobazar.sk",
+            createdAt: new Date().toISOString(),
+          }),
+        });
+      } catch (err) {
+        console.error("Webhook error:", err);
+      }
     }
 
     return NextResponse.json({ ok: true });
