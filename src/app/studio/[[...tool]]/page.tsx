@@ -7,29 +7,11 @@
  * https://github.com/sanity-io/next-sanity
  */
 
-import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { NextStudio } from "next-sanity/studio";
 import config from "../../../../sanity.config";
 
-export const metadata: Metadata = {
-  title: "Sanity Studio | EKARS Autóbazár",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  interactiveWidget: "resizes-visual",
-};
+export { metadata, viewport } from "next-sanity/studio";
 
 export default function StudioPage() {
-  return (
-    <Suspense fallback={null}>
-      <NextStudio config={config} />
-    </Suspense>
-  );
+  return <NextStudio config={config} />;
 }

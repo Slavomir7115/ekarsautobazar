@@ -23,6 +23,9 @@ import { getVehicleBySlug } from "@/sanity/lib/vehicles";
 import { getReviewsData } from "@/sanity/lib/reviews";
 import ReviewsSection from "@/components/ReviewsSection";
 
+const EKARS_PHONE_RAW = "+421944217617";
+const EKARS_PHONE_DISPLAY = "+421 944 217 617";
+
 function normalizeEquipment(equipment) {
   const eq = equipment || {};
   const extra = Array.isArray(eq.extra) ? eq.extra : [];
@@ -243,11 +246,11 @@ async function VehicleDetailContent({ params }) {
                 <span>Rezervovať obhliadku v Michalovciach</span>
               </a>
               <a
-                href="tel:+421905412890"
+                href={`tel:${EKARS_PHONE_RAW}`}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg border border-dark-border bg-dark-surface hover:bg-dark-surface-container text-dark-on-surface text-sm font-semibold transition-colors"
               >
                 <Phone className="w-4 h-4 text-accent" aria-hidden="true" />
-                <span>Zavolať poradcu</span>
+                <span>Zavolať poradcu ({EKARS_PHONE_DISPLAY})</span>
               </a>
             </div>
           </aside>
@@ -477,30 +480,67 @@ async function ReviewsLoader() {
   return <ReviewsSection reviews={reviews} handovers={handovers} />;
 }
 
+function HeaderFallback() {
+  return (
+    <header className="h-16 bg-dark-surface border-b border-dark-border">
+      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="h-5 w-36 rounded bg-dark-surface-elevated animate-pulse" />
+        <div className="hidden md:flex items-center gap-4">
+          <div className="h-4 w-20 rounded bg-dark-surface-elevated animate-pulse" />
+          <div className="h-4 w-24 rounded bg-dark-surface-elevated animate-pulse" />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function VehicleDetailFallback() {
+  return (
+    <main className="flex-1 bg-dark-surface py-12 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7 aspect-[16/10] rounded-xl bg-dark-surface-elevated border border-dark-border animate-pulse" />
+        <div className="lg:col-span-5 rounded-xl bg-dark-surface-elevated border border-dark-border p-6 space-y-4">
+          <div className="h-7 w-3/4 rounded bg-dark-surface-container animate-pulse" />
+          <div className="h-9 w-1/2 rounded bg-dark-surface-container animate-pulse" />
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="h-16 rounded-lg bg-dark-surface-container animate-pulse" />
+            <div className="h-16 rounded-lg bg-dark-surface-container animate-pulse" />
+            <div className="h-16 rounded-lg bg-dark-surface-container animate-pulse" />
+            <div className="h-16 rounded-lg bg-dark-surface-container animate-pulse" />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function ReviewsFallback() {
+  return (
+    <section className="bg-light-surface py-16 border-t border-light-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div className="h-7 w-56 rounded bg-light-surface-muted animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="h-36 rounded-xl bg-light-surface-muted animate-pulse" />
+          <div className="h-36 rounded-xl bg-light-surface-muted animate-pulse" />
+          <div className="h-36 rounded-xl bg-light-surface-muted animate-pulse" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function VehicleDetailPage({ params }) {
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
-      <Suspense
-        fallback={
-          <header className="h-16 bg-dark-surface border-b border-dark-border" />
-        }
-      >
+      <Suspense fallback={<HeaderFallback />}>
         <Header />
       </Suspense>
 
-      <Suspense
-        fallback={
-          <main className="flex-1 bg-dark-surface py-16">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-dark-on-surface-muted">
-              Načítavam detail vozidla...
-            </div>
-          </main>
-        }
-      >
+      <Suspense fallback={<VehicleDetailFallback />}>
         <VehicleDetailContent params={params} />
       </Suspense>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<ReviewsFallback />}>
         <ReviewsLoader />
       </Suspense>
 

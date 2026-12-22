@@ -1,4 +1,3 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { client } from "@/sanity/lib/client";
 
 export type ReviewSource = "google" | "facebook";
@@ -36,20 +35,20 @@ const HANDOVERS_QUERY = `*[_type == "handover"] | order(_createdAt desc) {
 }`;
 
 export async function getReviews(): Promise<ReviewItem[]> {
-  "use cache";
-  cacheTag("reviews");
-  cacheLife("hours");
-
-  const reviews = await client.fetch<ReviewItem[]>(REVIEWS_QUERY);
+  const reviews = await client.fetch<ReviewItem[]>(
+    REVIEWS_QUERY,
+    {},
+    { next: { revalidate: 3600 } },
+  );
   return reviews ?? [];
 }
 
 export async function getHandovers(): Promise<HandoverItem[]> {
-  "use cache";
-  cacheTag("handovers");
-  cacheLife("hours");
-
-  const handovers = await client.fetch<HandoverItem[]>(HANDOVERS_QUERY);
+  const handovers = await client.fetch<HandoverItem[]>(
+    HANDOVERS_QUERY,
+    {},
+    { next: { revalidate: 3600 } },
+  );
   return handovers ?? [];
 }
 
