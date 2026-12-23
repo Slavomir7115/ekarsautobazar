@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Send } from "lucide-react";
 
 const FORM_CONFIG = {
@@ -76,16 +77,41 @@ export default function ContactForm({
     setStatus("sending");
     setErrorMsg("");
 
+    const extraDetails = [];
+    if (vehiclePrice) extraDetails.push(`Cena vozidla: ${vehiclePrice}`);
+    if (vehicleUrl) extraDetails.push(`URL vozidla: ${vehicleUrl}`);
+    if (type === "import") {
+      if (form.carSpec) extraDetails.push(`Hľadané auto: ${form.carSpec}`);
+      if (form.budget) extraDetails.push(`Rozpočet: ${form.budget}`);
+    }
+    if (type === "buyback") {
+      if (form.carSpec) extraDetails.push(`Značka a model: ${form.carSpec}`);
+      if (form.year) extraDetails.push(`Rok výroby: ${form.year}`);
+      if (form.mileage) extraDetails.push(`Nájazd: ${form.mileage} km`);
+    }
+    if (type === "financing") {
+      if (form.downPayment) extraDetails.push(`Akontácia: ${form.downPayment}`);
+      if (form.months)
+        extraDetails.push(`Doba splácania: ${form.months} mesiacov`);
+    }
+
+    const noteParts = [
+      form.message.trim(),
+      extraDetails.length > 0 ? extraDetails.join("\n") : "",
+    ].filter(Boolean);
+
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type,
-          vehicleTitle,
-          vehicleUrl,
-          vehiclePrice,
-          ...form,
+          mode: type,
+          name: form.name,
+          phone: form.phone,
+          email: form.email,
+          vehicle: vehicleTitle || form.carSpec,
+          note: noteParts.join("\n\n"),
+          website: form.website,
         }),
       });
 
@@ -340,7 +366,14 @@ export default function ContactForm({
 
       <p className="text-xs text-light-on-surface-muted">
         Odoslaním súhlasíte so spracovaním osobných údajov za účelom vybavenia
-        vášho dopytu.
+        vášho dopytu v súlade s{" "}
+        <Link
+          href="/ochrana-osobnych-udajov"
+          className="text-accent underline hover:text-accent-hover"
+        >
+          ochranou osobných údajov
+        </Link>
+        .
       </p>
     </form>
   );
