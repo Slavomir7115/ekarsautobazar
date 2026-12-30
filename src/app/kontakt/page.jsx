@@ -6,17 +6,18 @@ import ContactForm from "@/components/ContactForm";
 import { siteConfig } from "@/data/site";
 
 export const metadata = {
-  title: `Kontakt | ${siteConfig.brandName}`,
+  title: "Kontakt",
   description: `Kontaktujte ${siteConfig.brandName} v Michalovciach. Adresa, telefón, otváracie hodiny a nezáväzný kontaktný formulár.`,
 };
 
-const openingHours = [
-  { day: "Pondelok – Piatok", time: "08:30 – 17:00" },
-  { day: "Sobota", time: "09:00 – 12:30" },
-  { day: "Nedeľa", time: "Zatvorené (po dohode)" },
-];
+const mapsQuery = encodeURIComponent(siteConfig.address);
+const googleMapsHref = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+const wazeHref = `https://waze.com/ul?q=${mapsQuery}&navigate=yes`;
 
 export default function ContactPage() {
+  const openingHoursText =
+    siteConfig.openingHours || "Pondelok – Nedeľa: 08:00 – 20:00";
+
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
       <Header />
@@ -103,7 +104,7 @@ export default function ContactPage() {
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col gap-1">
                     <span className="text-xs font-semibold uppercase tracking-wide text-light-on-surface-muted">
                       Adresa autobazára
                     </span>
@@ -113,6 +114,27 @@ export default function ContactPage() {
                     <span className="text-sm text-light-on-surface-muted">
                       {siteConfig.legalName}
                     </span>
+                    <span className="text-xs text-light-on-surface-muted tabular-nums">
+                      IČO: {siteConfig.ico} · DIČ: {siteConfig.dic}
+                    </span>
+                    <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+                      <a
+                        href={googleMapsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent hover:text-accent-hover transition-colors"
+                      >
+                        Google Maps
+                      </a>
+                      <a
+                        href={wazeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent hover:text-accent-hover transition-colors"
+                      >
+                        Navigovať cez Waze
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -126,24 +148,22 @@ export default function ContactPage() {
                 </div>
 
                 <dl className="flex flex-col divide-y divide-light-border">
-                  {openingHours.map((item) => (
-                    <div
-                      key={item.day}
-                      className="py-2.5 flex items-center justify-between gap-4 text-sm"
-                    >
-                      <dt className="text-light-on-surface-muted">
-                        {item.day}
-                      </dt>
-                      <dd className="font-semibold text-light-on-surface tabular-nums">
-                        {item.time}
-                      </dd>
-                    </div>
-                  ))}
+                  <div className="py-2.5 flex items-center justify-between gap-4 text-sm">
+                    <dt className="text-light-on-surface-muted">
+                      Pondelok – Nedeľa
+                    </dt>
+                    <dd className="font-semibold text-light-on-surface tabular-nums">
+                      {openingHoursText.replace(
+                        /^Pondelok\s*[–-]\s*Nedeľa:\s*/i,
+                        "",
+                      )}
+                    </dd>
+                  </div>
                 </dl>
 
                 <p className="text-xs text-light-on-surface-muted">
-                  Obhliadku mimo otváracích hodín si môžete dohodnúť telefonicky
-                  vopred.
+                  Obhliadku si odporúčame vopred dohodnúť telefonicky, aby bolo
+                  vozidlo pripravené.
                 </p>
               </div>
             </div>

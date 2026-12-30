@@ -1,7 +1,7 @@
 import ServicePageShell from "@/components/ServicePageShell";
 
 export const metadata = {
-  title: "Financovanie a poistenie áut Michalovce | EKARS Autóbazár",
+  title: "Financovanie a poistenie áut Michalovce",
   description:
     "Autoúver, leasing a poistenie vozidiel v EKARS Autóbazár Michalovce. Rýchle schválenie pre fyzické osoby aj firmy.",
 };

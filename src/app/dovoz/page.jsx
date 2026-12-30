@@ -1,7 +1,7 @@
 import ServicePageShell from "@/components/ServicePageShell";
 
 export const metadata = {
-  title: "Dovoz vozidiel na mieru Michalovce | EKARS Autóbazár",
+  title: "Dovoz vozidiel na mieru Michalovce",
   description:
     "Individuálny dovoz áut zo zahraničia pre Michalovce a okolie. Overenie VIN, meranie laku, KO, STK a prihlásenie na slovenské značky.",
 };

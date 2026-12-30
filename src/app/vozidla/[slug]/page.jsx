@@ -68,11 +68,11 @@ export async function generateMetadata({ params }) {
   const vehicle = await getVehicleBySlug(slug);
 
   if (!vehicle) {
-    return { title: "Vozidlo nenájdené | EKARS Autóbazár Michalovce" };
+    return { title: "Vozidlo nenájdené" };
   }
 
   return {
-    title: `${vehicle.title} — EKARS Autóbazár Michalovce`,
+    title: vehicle.title,
     description: `${vehicle.title} (${vehicle.year || ""}, ${vehicle.mileage || ""}) skladom v Michalovciach. Financovanie vrátane 0 % akontácie na vybrané kusy.`,
   };
 }

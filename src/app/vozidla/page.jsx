@@ -4,7 +4,7 @@ import { VEHICLES_QUERY } from "@/sanity/lib/queries";
 import VehiclesArchiveClient from "@/components/VehiclesArchiveClient";
 
 export const metadata = {
-  title: "Ponuka vozidiel | EKARS Autóbazár Michalovce",
+  title: "Ponuka vozidiel",
   description:
     "Kompletný archív skladových vozidiel EKARS Autóbazár v Michalovciach. Filtrovanie podľa značky, paliva, prevodovky a ceny.",
 };
