@@ -11,13 +11,16 @@ const footerLinks = [
 ];
 
 export default function Footer() {
+  const openingHours =
+    siteConfig.openingHours || "Pondelok – Nedeľa: 08:00 – 20:00";
+
   return (
     <footer
       id="kontakt"
       className="bg-dark-surface border-t border-dark-border py-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Stĺpec 1: Značka a adresa */}
+        {/* Stĺpec 1: Značka, adresa a fakturačné údaje */}
         <div className="flex flex-col gap-4">
           <Link
             href={siteConfig.routes.home}
@@ -36,9 +39,12 @@ export default function Footer() {
             Overený predaj zánovných vozidiel, individuálny dovoz, financovanie
             a výkup v {siteConfig.city} a okolí.
           </p>
-          <p className="font-body text-[13px] text-dark-on-surface">
-            {siteConfig.address}
-          </p>
+          <div className="flex flex-col gap-1 font-body text-[13px] text-dark-on-surface">
+            <span>{siteConfig.address}</span>
+            <span className="text-dark-on-surface-muted tabular-nums">
+              IČO: {siteConfig.ico} · DIČ: {siteConfig.dic}
+            </span>
+          </div>
         </div>
 
         {/* Stĺpec 2: Otváracie hodiny a kontakt */}
@@ -47,9 +53,7 @@ export default function Footer() {
             Otváracie hodiny &amp; Kontakt
           </h3>
           <div className="flex flex-col gap-1 font-body text-[13px] text-dark-on-surface-muted">
-            <span>Pondelok – Piatok: 09:00 – 18:00</span>
-            <span>Sobota: 09:00 – 13:00</span>
-            <span>Nedeľa: Zatvorené</span>
+            <span>{openingHours}</span>
           </div>
           <div className="flex flex-col gap-1 pt-2">
             <a
@@ -86,10 +90,23 @@ export default function Footer() {
               </Link>
             ))}
           </nav>
-          <p className="font-body text-xs text-dark-on-surface-muted pt-4">
-            © 2026 {siteConfig.legalName} Všetky práva vyhradené.
-          </p>
         </div>
+      </div>
+
+      {/* Spodná lišta */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-dark-border flex flex-col sm:flex-row items-center justify-between gap-3 font-body text-xs text-dark-on-surface-muted">
+        <p>© 2026 {siteConfig.legalName} Všetky práva vyhradené.</p>
+        <p>
+          Vytvoril{" "}
+          <a
+            href="https://slavomirjoni.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-dark-on-surface hover:text-accent transition-colors"
+          >
+            slavomirjoni.dev
+          </a>
+        </p>
       </div>
     </footer>
   );

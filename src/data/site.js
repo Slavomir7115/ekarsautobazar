@@ -3,6 +3,7 @@ export const siteConfig = {
   legalName: "EKARS Autóbazár s.r.o.",
   ico: "55067158",
   dic: "2121853635",
+  openingHours: "Pondelok – Nedeľa: 08:00 – 20:00",
   domain: "https://ekarsautobazar.sk",
   city: "Michalovce",
   address: "Masarykova 1965/12, 071 01 Michalovce",
