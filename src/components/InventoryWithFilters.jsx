@@ -24,6 +24,7 @@ export default function InventoryWithFilters({ vehicles = [] }) {
     <>
       <VehicleSearchAndTrust
         key={resetKey}
+        vehicles={vehicles}
         onFilterChange={(nextFilters) => setFilters(nextFilters)}
       />
       <InventorySection

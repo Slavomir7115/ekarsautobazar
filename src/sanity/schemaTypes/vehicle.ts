@@ -85,7 +85,7 @@ export const vehicleType = defineType({
     { name: "basic", title: "Základ", default: true },
     { name: "specs", title: "Technické údaje" },
     { name: "equipment", title: "Výbava (klikanie)" },
-    { name: "checks", title: "Pôvod a fotky" },
+    { name: "checks", title: "Pôvod, fotky a video" },
   ],
   fields: [
     defineField({
@@ -118,6 +118,16 @@ export const vehicleType = defineType({
           "Hyundai",
           "Kia",
           "Toyota",
+          "Peugeot",
+          "Citroën",
+          "Renault",
+          "Ford",
+          "Opel",
+          "Volvo",
+          "Mazda",
+          "Seat",
+          "Cupra",
+          "Iná",
         ],
       },
       validation: (Rule) => Rule.required(),
@@ -136,11 +146,25 @@ export const vehicleType = defineType({
       options: {
         list: [
           { title: "Na sklade", value: "Na sklade" },
-          { title: "Rezervované", value: "reserved" },
+          { title: "Rezervované", value: "Rezervované" },
           { title: "Predané", value: "Predané" },
         ],
       },
       initialValue: "Na sklade",
+    }),
+    defineField({
+      name: "badges",
+      title: "Ďalšie označenia",
+      type: "array",
+      group: "basic",
+      of: [{ type: "string" }],
+      options: {
+        list: [
+          { title: "NOVINKA", value: "NOVINKA" },
+          { title: "ZNÍŽENÁ CENA", value: "ZNÍŽENÁ CENA" },
+        ],
+        layout: "grid",
+      },
     }),
     defineField({
       name: "statusVariant",
@@ -151,6 +175,7 @@ export const vehicleType = defineType({
         list: [
           { title: "Zelená (sklad)", value: "success" },
           { title: "Žltá (rezervácia)", value: "warning" },
+          { title: "Neutrálna (predané)", value: "muted" },
         ],
       },
       initialValue: "success",
@@ -308,7 +333,7 @@ export const vehicleType = defineType({
       ],
     }),
 
-    // Pôvod, kontrola a fotky
+    // Pôvod, kontrola, fotky a video
     defineField({ name: "vin", title: "VIN", type: "string", group: "checks" }),
     defineField({
       name: "vinNote",
@@ -316,6 +341,18 @@ export const vehicleType = defineType({
       type: "string",
       group: "checks",
       initialValue: "Overenie histórie a pôvodu pred predajom.",
+    }),
+    defineField({
+      name: "origin",
+      title: "Pôvod vozidla",
+      type: "string",
+      group: "checks",
+    }),
+    defineField({
+      name: "serviceHistory",
+      title: "Servisná história (stručne)",
+      type: "string",
+      group: "checks",
     }),
     defineField({
       name: "paintNote",
@@ -326,7 +363,7 @@ export const vehicleType = defineType({
     }),
     defineField({
       name: "serviceNote",
-      title: "Servisná história",
+      title: "Doklady a servis",
       type: "string",
       group: "checks",
       initialValue: "Doklady a záznamy o servise k nahliadnutiu.",
@@ -349,6 +386,21 @@ export const vehicleType = defineType({
       options: { layout: "grid" },
       components: { input: BulkGalleryUpload },
       of: [{ type: "image", options: { hotspot: true } }],
+    }),
+    defineField({
+      name: "videoFile",
+      title: "Video vozidla (MP4 / MOV)",
+      type: "file",
+      group: "checks",
+      options: {
+        accept: "video/*",
+      },
+    }),
+    defineField({
+      name: "videoUrl",
+      title: "Odkaz na video (YouTube / Vimeo, voliteľné)",
+      type: "url",
+      group: "checks",
     }),
   ],
   preview: {

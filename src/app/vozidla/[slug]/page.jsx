@@ -22,9 +22,23 @@ import ContactForm from "@/components/ContactForm";
 import { getVehicleBySlug } from "@/sanity/lib/vehicles";
 import { getReviewsData } from "@/sanity/lib/reviews";
 import ReviewsSection from "@/components/ReviewsSection";
+import ShareVehicleButtons from "@/components/ShareVehicleButtons";
 
 const EKARS_PHONE_RAW = "+421944217617";
 const EKARS_PHONE_DISPLAY = "+421 944 217 617";
+
+function getEmbedUrl(url) {
+  if (!url) return null;
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+  );
+  if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+
+  const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+
+  return null;
+}
 
 function normalizeEquipment(equipment) {
   const eq = equipment || {};
@@ -76,9 +90,11 @@ async function VehicleDetailContent({ params }) {
     : [];
   const price = Number(vehicle.price || 0);
   const priceWithoutVat = Math.round(price / 1.23);
-  const approxMonthly = Math.round((price * 0.8) / 60);
+  const approxMonthly = Math.round((price * 0.8) / 96);
   const galleryImages = normalizeGallery(vehicle.images, vehicle.title);
   const equipment = normalizeEquipment(vehicle.equipment);
+  const badges = Array.isArray(vehicle.badges) ? vehicle.badges : [];
+  const embedUrl = getEmbedUrl(vehicle.videoUrl);
   const isReserved =
     vehicle.status === "reserved" ||
     vehicle.statusVariant === "warning" ||
@@ -131,12 +147,16 @@ async function VehicleDetailContent({ params }) {
       icon: History,
       title: "Servisná história",
       text:
-        vehicle.serviceNote || "Doklady a záznamy o servise k nahliadnutiu.",
+        vehicle.serviceHistory ||
+        vehicle.serviceNote ||
+        "Doklady a záznamy o servise k nahliadnutiu.",
     },
     {
       icon: Wrench,
-      title: "Vlastný mechanik vítaný",
-      text: "Vozidlo si môžete preveriť s vlastným technikom alebo v servise.",
+      title: vehicle.origin
+        ? `Pôvod: ${vehicle.origin}`
+        : "Vlastný mechanik vítaný",
+      text: "Vozidlo si môžete preveriť aj s vlastným technikom alebo v servise.",
     },
   ];
 
@@ -186,7 +206,23 @@ async function VehicleDetailContent({ params }) {
           </div>
 
           <aside className="lg:col-span-5 bg-dark-surface-elevated border border-dark-border rounded-xl p-6 flex flex-col gap-6">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
+              {badges.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {badges.map((badge) => (
+                    <span
+                      key={badge}
+                      className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wide uppercase ${
+                        badge === "ZNÍŽENÁ CENA"
+                          ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                          : "bg-accent/20 text-accent border border-accent/30"
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              )}
               <h1 className="font-headline text-2xl sm:text-3xl font-bold text-dark-on-surface text-balance">
                 {vehicle.title}
               </h1>
@@ -252,10 +288,42 @@ async function VehicleDetailContent({ params }) {
                 <Phone className="w-4 h-4 text-accent" aria-hidden="true" />
                 <span>Zavolať poradcu ({EKARS_PHONE_DISPLAY})</span>
               </a>
+              <ShareVehicleButtons title={vehicle.title} slug={vehicle.slug} />
             </div>
           </aside>
         </div>
       </section>
+
+      {/* Video vozidla */}
+      {(vehicle.videoFileUrl || embedUrl) && (
+        <section className="bg-dark-surface pb-12 md:pb-16 border-b border-dark-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-4">
+            <h2 className="font-headline text-2xl font-bold text-dark-on-surface">
+              Video vozidla
+            </h2>
+            <div className="aspect-video w-full max-w-4xl rounded-xl overflow-hidden border border-dark-border bg-black">
+              {vehicle.videoFileUrl ? (
+                <video
+                  src={vehicle.videoFileUrl}
+                  poster={galleryImages[0]?.src}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <iframe
+                  src={embedUrl}
+                  title={`Video — ${vehicle.title}`}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Technické údaje a výbava */}
       <section className="bg-light-surface py-16 border-b border-light-border">

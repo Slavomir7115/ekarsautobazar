@@ -5,6 +5,7 @@ export const VEHICLES_QUERY = `*[_type == "vehicle" && defined(slug.current)] | 
   brand,
   subtitle,
   status,
+  badges,
   statusVariant,
   vatDeductible,
   price,
@@ -16,6 +17,7 @@ export const VEHICLES_QUERY = `*[_type == "vehicle" && defined(slug.current)] | 
   fuelLabel,
   transmission,
   transmissionLabel,
+  drivetrain,
   bodyType,
   "coverImage": coalesce(
     mainImage{
@@ -43,6 +45,7 @@ export const VEHICLE_BY_SLUG_QUERY = `*[_type == "vehicle" && slug.current == $s
   brand,
   subtitle,
   status,
+  badges,
   statusVariant,
   vatDeductible,
   price,
@@ -63,9 +66,13 @@ export const VEHICLE_BY_SLUG_QUERY = `*[_type == "vehicle" && slug.current == $s
   stkUntil,
   vin,
   vinNote,
+  origin,
+  serviceHistory,
   paintNote,
   serviceNote,
   equipment,
+  videoUrl,
+  "videoFileUrl": videoFile.asset->url,
   "images": select(
     defined(mainImage.asset) || count(gallery[defined(asset)]) > 0 => array::compact([
       select(

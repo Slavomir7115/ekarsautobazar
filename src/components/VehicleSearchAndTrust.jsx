@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   FileCheck2,
   Handshake,
@@ -32,13 +32,41 @@ const trustItems = [
   },
 ];
 
-export default function VehicleSearchAndTrust({ onFilterChange }) {
+function getUniqueSorted(values) {
+  return [...new Set(values.filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "sk"),
+  );
+}
+
+export default function VehicleSearchAndTrust({
+  vehicles = [],
+  onFilterChange,
+}) {
   const [filters, setFilters] = useState({
     brand: "",
     fuel: "",
     transmission: "",
     maxPrice: "",
   });
+
+  const { brands, fuels, transmissions, priceSteps } = useMemo(() => {
+    const safe = Array.isArray(vehicles) ? vehicles : [];
+    const brands = getUniqueSorted(safe.map((v) => v?.brand));
+    const fuels = getUniqueSorted(safe.map((v) => v?.fuel));
+    const transmissions = getUniqueSorted(safe.map((v) => v?.transmission));
+
+    const maxCarPrice = Math.max(
+      0,
+      ...safe.map((v) => Number(v?.price || 0)).filter(Number.isFinite),
+    );
+    const defaultSteps = [10000, 15000, 20000, 30000, 45000, 60000, 80000];
+    const priceSteps =
+      maxCarPrice > 0
+        ? defaultSteps.filter((step) => step <= maxCarPrice + 10000)
+        : [30000, 45000, 60000];
+
+    return { brands, fuels, transmissions, priceSteps };
+  }, [vehicles]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -73,10 +101,11 @@ export default function VehicleSearchAndTrust({ onFilterChange }) {
                 className="w-full rounded-lg border border-light-border bg-light-surface-muted px-3 py-2.5 text-[15px] text-light-on-surface focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
               >
                 <option value="">Všetky značky</option>
-                <option value="Audi">Audi</option>
-                <option value="BMW">BMW</option>
-                <option value="Škoda">Škoda</option>
-                <option value="Volkswagen">Volkswagen</option>
+                {brands.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -91,8 +120,11 @@ export default function VehicleSearchAndTrust({ onFilterChange }) {
                 className="w-full rounded-lg border border-light-border bg-light-surface-muted px-3 py-2.5 text-[15px] text-light-on-surface focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
               >
                 <option value="">Všetky palivá</option>
-                <option value="Diesel">Diesel</option>
-                <option value="Benzín">Benzín</option>
+                {fuels.map((fuel) => (
+                  <option key={fuel} value={fuel}>
+                    {fuel}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -107,8 +139,11 @@ export default function VehicleSearchAndTrust({ onFilterChange }) {
                 className="w-full rounded-lg border border-light-border bg-light-surface-muted px-3 py-2.5 text-[15px] text-light-on-surface focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
               >
                 <option value="">Všetky</option>
-                <option value="Automat">Automat</option>
-                <option value="Manuál">Manuál</option>
+                {transmissions.map((trans) => (
+                  <option key={trans} value={trans}>
+                    {trans}
+                  </option>
+                ))}
               </select>
             </label>
 
@@ -123,9 +158,11 @@ export default function VehicleSearchAndTrust({ onFilterChange }) {
                 className="w-full rounded-lg border border-light-border bg-light-surface-muted px-3 py-2.5 text-[15px] text-light-on-surface focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
               >
                 <option value="">Bez obmedzenia</option>
-                <option value="30000">Do 30 000 €</option>
-                <option value="45000">Do 45 000 €</option>
-                <option value="60000">Do 60 000 €</option>
+                {priceSteps.map((step) => (
+                  <option key={step} value={String(step)}>
+                    Do {new Intl.NumberFormat("sk-SK").format(step)} €
+                  </option>
+                ))}
               </select>
             </label>
 
