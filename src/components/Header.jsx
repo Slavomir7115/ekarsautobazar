@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Facebook, Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
 
 const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61559381408219";
@@ -15,6 +15,19 @@ const navLinks = [
   { href: siteConfig.routes.financing, label: "Financovanie" },
   { href: siteConfig.routes.contact, label: "Kontakt" },
 ];
+
+function FacebookIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M22 12a10 10 0 1 0-11.563 9.875v-6.988H7.898V12h2.539V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.887h-2.33v6.988A10.003 10.003 0 0 0 22 12Z" />
+    </svg>
+  );
+}
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -72,7 +85,7 @@ export default function Header() {
             aria-label="Facebook EKARS Autóbazár"
             className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded border border-dark-border text-dark-on-surface-muted hover:text-[#1877F2] hover:border-[#1877F2]/60 transition-colors"
           >
-            <Facebook className="w-4 h-4" aria-hidden="true" />
+            <FacebookIcon className="w-4 h-4" />
           </a>
 
           <a
@@ -145,7 +158,7 @@ export default function Header() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-sm font-semibold text-dark-on-surface hover:text-[#1877F2] transition-colors"
               >
-                <Facebook className="w-4 h-4" aria-hidden="true" />
+                <FacebookIcon className="w-4 h-4" />
                 <span>Sledovať na Facebooku</span>
               </a>
             </div>

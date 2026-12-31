@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Facebook } from "lucide-react";
 import { siteConfig } from "@/data/site";
 
 const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61559381408219";
@@ -12,6 +11,19 @@ const footerLinks = [
   { href: siteConfig.routes.contact, label: "Kontakt" },
   { href: siteConfig.routes.privacy, label: "Ochrana údajov" },
 ];
+
+function FacebookIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M22 12a10 10 0 1 0-11.563 9.875v-6.988H7.898V12h2.539V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.887h-2.33v6.988A10.003 10.003 0 0 0 22 12Z" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   const openingHours =
@@ -77,7 +89,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 pt-1 font-body text-[13px] text-dark-on-surface-muted hover:text-[#1877F2] transition-colors w-fit"
             >
-              <Facebook className="w-4 h-4" aria-hidden="true" />
+              <FacebookIcon className="w-4 h-4" />
               <span>Facebook</span>
             </a>
           </div>
