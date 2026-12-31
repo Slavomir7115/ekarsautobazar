@@ -136,7 +136,7 @@ export default function FaqAndCta() {
                 Pozrieť ponuku
               </a>
               <a
-                href="tel:+421905412890"
+                href="tel:+421944217617"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-dark-border hover:bg-dark-surface-container text-dark-on-surface text-sm font-semibold transition-colors"
               >
                 <Phone className="w-4 h-4 text-accent" aria-hidden="true" />

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Facebook } from "lucide-react";
 import { siteConfig } from "@/data/site";
+
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61559381408219";
 
 const footerLinks = [
   { href: siteConfig.routes.inventory, label: "Ponuka vozidiel" },
@@ -58,15 +61,24 @@ export default function Footer() {
           <div className="flex flex-col gap-1 pt-2">
             <a
               href={siteConfig.phoneHref}
-              className="font-body text-sm font-semibold text-accent hover:text-accent-hover tabular-nums transition-colors"
+              className="font-body text-sm font-semibold text-accent hover:text-accent-hover tabular-nums transition-colors w-fit"
             >
               {siteConfig.phoneDisplay}
             </a>
             <a
               href={siteConfig.emailHref}
-              className="font-body text-[13px] text-dark-on-surface hover:text-accent transition-colors"
+              className="font-body text-[13px] text-dark-on-surface hover:text-accent transition-colors w-fit"
             >
               {siteConfig.email}
+            </a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 pt-1 font-body text-[13px] text-dark-on-surface-muted hover:text-[#1877F2] transition-colors w-fit"
+            >
+              <Facebook className="w-4 h-4" aria-hidden="true" />
+              <span>Facebook</span>
             </a>
           </div>
         </div>

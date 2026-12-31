@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone, X } from "lucide-react";
+import { Facebook, Menu, Phone, X } from "lucide-react";
 import { siteConfig } from "@/data/site";
+
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61559381408219";
 
 const navLinks = [
   { href: siteConfig.routes.inventory, label: "Ponuka áut" },
@@ -64,6 +66,16 @@ export default function Header() {
         {/* Akcie vpravo */}
         <div className="flex items-center gap-3 sm:gap-4">
           <a
+            href={FACEBOOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook EKARS Autóbazár"
+            className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded border border-dark-border text-dark-on-surface-muted hover:text-[#1877F2] hover:border-[#1877F2]/60 transition-colors"
+          >
+            <Facebook className="w-4 h-4" aria-hidden="true" />
+          </a>
+
+          <a
             href={siteConfig.phoneHref}
             className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-dark-on-surface hover:text-accent transition-colors tabular-nums"
           >
@@ -119,13 +131,24 @@ export default function Header() {
                 </Link>
               );
             })}
-            <a
-              href={siteConfig.phoneHref}
-              className="mt-2 pt-3 border-t border-dark-border flex items-center gap-2 text-sm font-semibold text-accent tabular-nums"
-            >
-              <Phone className="w-4 h-4" aria-hidden="true" />
-              <span>{siteConfig.phoneDisplay}</span>
-            </a>
+            <div className="mt-2 pt-3 border-t border-dark-border flex flex-col gap-2.5">
+              <a
+                href={siteConfig.phoneHref}
+                className="flex items-center gap-2 text-sm font-semibold text-accent tabular-nums"
+              >
+                <Phone className="w-4 h-4" aria-hidden="true" />
+                <span>{siteConfig.phoneDisplay}</span>
+              </a>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-sm font-semibold text-dark-on-surface hover:text-[#1877F2] transition-colors"
+              >
+                <Facebook className="w-4 h-4" aria-hidden="true" />
+                <span>Sledovať na Facebooku</span>
+              </a>
+            </div>
           </nav>
         </div>
       )}
