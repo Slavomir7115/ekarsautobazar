@@ -53,7 +53,7 @@ export default function ServicePageShell({
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
-                  href="tel:+421905412890"
+                  href="tel:+421944217617"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-accent hover:bg-accent-hover text-on-accent text-sm font-semibold transition-colors"
                 >
                   <Phone className="w-4 h-4" aria-hidden="true" />
